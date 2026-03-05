@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Coding Assistant Landscape</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #13161d; --surface2: #1a1e28;
+    --border: #2a2f3d; --accent: #e85d2f; --text: #e8ecf4;
+    --muted: #8891aa; --head-bg: #161921;
+  }
+  body { background: var(--bg); font-family: 'Inter', sans-serif; color: var(--text); min-height: 100vh; padding: 40px 24px 60px; }
+  .wrapper { max-width: 1500px; margin: 0 auto; }
+
+  /* Header */
+  header { margin-bottom: 32px; animation: fadeDown .6s ease both; }
+  .eyebrow { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; font-weight: 600; }
+  h1 { font-size: clamp(20px, 3.5vw, 36px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  .subtitle { margin-top: 10px; font-size: 13px; color: var(--muted); font-weight: 400; }
+
+  /* Legend */
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; animation: fadeUp .6s ease .1s both; }
+  .pill { font-size: 11px; padding: 4px 11px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-weight: 500; position: relative; cursor: default; }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .pill-plugin   { background: rgba(46,164,79,.12);  color:#3fb950; border:1px solid rgba(46,164,79,.3); }
+  .pill-ide      { background: rgba(91,142,240,.12); color:#79a8f8; border:1px solid rgba(91,142,240,.3); }
+  .pill-terminal { background: rgba(245,166,35,.12); color:#f5a623; border:1px solid rgba(245,166,35,.3); }
+  .pill-cli      { background: rgba(232,93,47,.12);  color:#e85d2f; border:1px solid rgba(232,93,47,.3); }
+  .pill .tooltip {
+    display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    background: #1e2330; color: #c8cede; font-size: 12px; font-weight: 400; line-height: 1.5;
+    padding: 9px 13px; border-radius: 8px; border: 1px solid #2a2f3d; white-space: normal; width: 240px;
+    z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,.4); pointer-events: none; text-transform: none; letter-spacing: 0;
+  }
+  .pill .tooltip::after {
+    content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 6px solid transparent; border-top-color: #2a2f3d;
+  }
+  .pill:hover .tooltip { display: block; }
+
+  /* Section headers */
+  .section-label {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px; margin-top: 40px;
+    animation: fadeUp .6s ease .15s both;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+  .section-label h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+  .section-label .section-pill {
+    font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: .03em;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 8px; animation: fadeUp .7s ease .2s both; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead tr { background: var(--head-bg); }
+  th { padding: 12px 14px; text-align: left; font-weight: 600; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--border); white-space: nowrap; vertical-align: bottom; }
+  th:first-child { color: var(--text); min-width: 120px; }
+  th .tool-name { font-size: 13px; font-weight: 700; color: var(--text); display: block; margin-bottom: 3px; letter-spacing: 0; text-transform: none; }
+  th .tool-type { font-size: 10px; font-weight: 500; }
+  th .formerly { font-size: 10px; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; text-transform: none; letter-spacing: 0; }
+
+  /* Per-tool top border colours */
+  /* Table 1 */
+  th.t1 { border-top: 3px solid #2ea44f; }
+  th.t2 { border-top: 3px solid #5b8ef0; }
+  th.t3 { border-top: 3px solid #c678dd; }
+  th.t4 { border-top: 3px solid #f5a623; }
+  th.t5 { border-top: 3px solid #e85d2f; }
+  th.t6 { border-top: 3px solid #56b6c2; }
+  /* Table 2 */
+  th.u1 { border-top: 3px solid #79a8f8; }
+  th.u2 { border-top: 3px solid #d19a66; }
+  th.u3 { border-top: 3px solid #e06c75; }
+  th.u4 { border-top: 3px solid #98c379; }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody tr:nth-child(odd) { background: var(--surface); }
+  tbody tr:nth-child(odd):hover { background: var(--surface2); }
+  td { padding: 12px 14px; vertical-align: top; line-height: 1.65; color: #c8cede; font-size: 12.5px; font-weight: 400; }
+  td:first-child { font-weight: 600; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; background: var(--head-bg); border-right: 1px solid var(--border); }
+
+  /* Best-for row */
+  tr.best-for td { background: rgba(255,255,255,.03); font-weight: 500; color: var(--text); font-size: 12px; }
+  tr.best-for td:first-child { color: var(--accent); background: var(--head-bg); }
+
+  /* Free tier row colour coding */
+  .free-great { color: #3fb950; font-weight: 600; }
+  .free-ok    { color: #f5a623; font-weight: 600; }
+  .free-limit { color: #e06c75; font-weight: 600; }
+
+  /* Learning curve pips */
+  .curve { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .pip { width: 10px; height: 10px; border-radius: 2px; }
+  .pip-on  { background: #5b8ef0; }
+  .pip-off { background: #2a2f3d; }
+  .curve-label { font-size: 11px; color: var(--muted); }
+
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-top: 5px; }
+  .b-green  { background:rgba(46,164,79,.15);  color:#3fb950; border:1px solid rgba(46,164,79,.3); }
+  .b-blue   { background:rgba(91,142,240,.15); color:#79a8f8; border:1px solid rgba(91,142,240,.3); }
+  .b-orange { background:rgba(245,166,35,.15); color:#f5a623; border:1px solid rgba(245,166,35,.3); }
+  .b-red    { background:rgba(232,93,47,.15);  color:#e85d2f; border:1px solid rgba(232,93,47,.3); }
+  .b-purple { background:rgba(198,120,221,.15);color:#c678dd; border:1px solid rgba(198,120,221,.3); }
+  .b-teal   { background:rgba(86,182,194,.15); color:#56b6c2; border:1px solid rgba(86,182,194,.3); }
+  .b-tan    { background:rgba(209,154,102,.15);color:#d19a66; border:1px solid rgba(209,154,102,.3); }
+  .b-rose   { background:rgba(224,108,117,.15);color:#e06c75; border:1px solid rgba(224,108,117,.3); }
+  .b-lime   { background:rgba(152,195,121,.15);color:#98c379; border:1px solid rgba(152,195,121,.3); }
+
+  .note { font-size: 11px; color: var(--muted); display: block; margin-top: 3px; }
+  .yes { color: #3fb950; font-weight: 600; }
+  .no  { color: #e06c75; font-weight: 600; }
+  .partial { color: #f5a623; font-weight: 600; }
+
+  .section-desc {
+    font-size: 13px; color: #a8b2c8; line-height: 1.6; margin-bottom: 14px;
+    background: rgba(255,255,255,.03); border-left: 3px solid var(--border);
+    padding: 10px 14px; border-radius: 0 8px 8px 0;
+  }
+  .section-desc strong { color: var(--text); }
+  .section-desc em { color: #79a8f8; font-style: normal; font-weight: 600; }
+
+  footer { margin-top: 28px; font-size: 12px; color: var(--muted); animation: fadeUp .7s ease .4s both; }
+  footer span { color: #f5a623; font-weight: 600; }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(16px)}  to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">Python for AI Projects Course (Thu Vu)</div>
+    <h1>The AI Coding Assistant <span>Landscape</span></h1>
+    <div class="subtitle">Updated March 2026 · IDE plugins, AI-native editors, AI terminals &amp; CLI agents · <span style="color:#e8ecf4;opacity:0.5;">Created with the help of Claude</span></div>
+  </header>
+
+  <div class="legend">
+    <div class="pill pill-plugin">
+      <span class="pill-dot" style="background:#2ea44f"></span>IDE Plugin / Extension
+      <span class="tooltip">Installs into your existing editor (VS Code, PyCharm, etc.) as an extension. Adds AI suggestions without changing your workflow or tools.</span>
+    </div>
+    <div class="pill pill-ide">
+      <span class="pill-dot" style="background:#5b8ef0"></span>AI-Native Editor (IDE replacement)
+      <span class="tooltip">A fully standalone code editor built around AI from the ground up. Replaces your current IDE — AI is core to the editing experience, not just a plugin on top.</span>
+    </div>
+    <div class="pill pill-terminal">
+      <span class="pill-dot" style="background:#f5a623"></span>AI-Native Terminal
+      <span class="tooltip">Replaces your terminal app (like iTerm). AI lives inside the terminal itself — helping with shell commands, explaining errors, and automating tasks. You still use a separate code editor.</span>
+    </div>
+    <div class="pill pill-cli">
+      <span class="pill-dot" style="background:#e06c75"></span>Agentic CLI Tool
+      <span class="tooltip">A command you run inside your existing terminal (e.g. typing "claude"). Acts as an autonomous agent — reading your codebase, writing files, running tests, and iterating on its own. The terminal is just how you launch it.</span>
+    </div>
+  </div>
+
+  <!-- TABLE 1: IDE-BASED TOOLS -->
+  <div class="section-label">
+    <h2>Part 1 — IDE-Based Tools</h2>
+    <span class="section-pill" style="background:rgba(46,164,79,.12);color:#3fb950;border:1px solid rgba(46,164,79,.3);">Plugins &amp; Editor Replacements</span>
+  </div>
+  <div class="section-desc">
+    <strong>Use these when</strong> you want AI assistance <em>while you type</em> — inline completions, chat, and suggestions without leaving your editor. These tools fit into your existing workflow with minimal setup. Best for beginners, day-to-day coding, and anyone who spends most of their time inside an IDE like VS Code or PyCharm.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="t1">
+            <span class="tool-name">GitHub Copilot</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+          </th>
+          <th class="t2">
+            <span class="tool-name">Windsurf Plugins</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+            <span class="formerly">formerly Codeium</span>
+          </th>
+          <th class="t3">
+            <span class="tool-name">Tabnine</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+          </th>
+          <th class="t4">
+            <span class="tool-name">Amazon Q Developer</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+            <span class="formerly">formerly CodeWhisperer</span>
+          </th>
+          <th class="t5">
+            <span class="tool-name">Gemini Code Assist</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+          </th>
+          <th class="t6">
+            <span class="tool-name">JetBrains AI</span>
+            <span class="tool-type" style="color:#3fb950">● IDE Plugin</span>
+            <span class="formerly">built into PyCharm etc.</span>
+          </th>
+          <th class="u1">
+            <span class="tool-name">Cursor</span>
+            <span class="tool-type" style="color:#79a8f8">● AI-Native Editor</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pricing</td>
+          <td>Free for students &amp; OSS<br>Individual: $10/mo<br>Business: $19/user/mo<br>Enterprise: $39/user/mo</td>
+          <td>Free tier (limited)<br>Pro: $15/mo<br>Teams: $30/user/mo<br>Enterprise: $60/user/mo</td>
+          <td>Basic: Free<br>Dev: $9/mo<br>Enterprise: $39/user/mo<br><span class="note">On-prem option available</span></td>
+          <td>Free individual tier<br>Pro: $19/user/mo<br><span class="note">Included with many AWS accounts</span></td>
+          <td>Free tier<br>Standard: $19/user/mo<br>Enterprise: $54/user/mo</td>
+          <td>AI Free tier (limited)<br>AI Pro: ~$8/mo<br>AI Ultimate: ~$30/mo<br><span class="note">Requires paid JetBrains IDE or All Products Pack</span></td>
+          <td>Hobby: Free (limited)<br>Pro: $20/mo (credit-based)<br>Ultra: $200/mo<br>Teams: $40/user/mo<br><span class="note">Costs vary by model usage</span></td>
+        </tr>
+        <tr>
+          <td>Free Tier Usability</td>
+          <td><span class="free-great">✓ Good</span> — free for students &amp; OSS; genuinely useful limits</td>
+          <td><span class="free-great">✓ Good</span> — unlimited completions on free; agent prompts capped at ~25/mo</td>
+          <td><span class="free-ok">~ OK</span> — basic completions only; limited context awareness</td>
+          <td><span class="free-great">✓ Great</span> — most generous free tier; full inline suggestions + chat + CLI autocomplete</td>
+          <td><span class="free-ok">~ OK</span> — limited daily completions; enough to evaluate</td>
+          <td><span class="free-ok">~ OK</span> — free tier available but credits run out quickly on heavy use</td>
+          <td><span class="free-limit">✗ Limited</span> — 2-week Pro trial, then very restricted; Pro needed for real use</td>
+        </tr>
+        <tr>
+          <td>Learning Curve</td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Very easy — just installs and works</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Very easy — plug and play</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Easy; on-prem setup adds complexity</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Very easy inside VS Code / JetBrains</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Very easy if already using VS Code</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Very easy — built into familiar PyCharm UI</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Easy if you know VS Code; IDE switch needed</span></div></td>
+        </tr>
+        <tr>
+          <td>Works Offline?</td>
+          <td><span class="no">✗ No</span> — cloud only</td>
+          <td><span class="partial">~ Partial</span> — self-hosted option for teams</td>
+          <td><span class="yes">✓ Yes</span> — full on-prem / local model option</td>
+          <td><span class="no">✗ No</span> — cloud only (AWS)</td>
+          <td><span class="no">✗ No</span> — cloud only (Google)</td>
+          <td><span class="no">✗ No</span> — cloud only</td>
+          <td><span class="no">✗ No</span> — cloud only</td>
+        </tr>
+        <tr>
+          <td>Python Highlights</td>
+          <td>Inline completions, docstring gen, test gen, comment-to-code; Chat explains code</td>
+          <td>Python autocomplete in Jupyter, VS Code, PyCharm; good for data science teams</td>
+          <td>Learns team patterns; great for internal libraries &amp; strict style guides</td>
+          <td>AWS SDK suggestions; unit test gen; security scanning for Python vulns</td>
+          <td>Strong with NumPy, Pandas, Colab; Vertex AI notebook integration</td>
+          <td>Deep PyCharm integration; understands Python project structure, virtual envs, type hints</td>
+          <td>Full project-aware refactoring; test generation; great for Django, Flask, FastAPI</td>
+        </tr>
+        <tr>
+          <td>Data &amp; Privacy</td>
+          <td>☁️ Cloud only</td>
+          <td>☁️ Cloud by default · 🏠 Self-hosted option available</td>
+          <td>☁️ Cloud · 🏠 Full on-prem option — code never leaves your machine</td>
+          <td>☁️ AWS cloud · 🏠 Self-hosted for enterprise</td>
+          <td>☁️ Google Cloud only</td>
+          <td>☁️ Cloud by default · 🏠 On-prem for enterprise</td>
+          <td>☁️ Cloud only</td>
+        </tr>
+        <tr>
+          <td>Unique Selling Points</td>
+          <td>Largest code corpus; GitHub ecosystem; PR review features<br><span class="badge b-green">Most adopted (~15M devs)</span></td>
+          <td>Widest IDE coverage; strong free tier; cloud + self-hosted + hybrid<br><span class="badge b-blue">Most IDE options</span></td>
+          <td>Privacy-first; SOC 2 Type II; custom model training on your codebase<br><span class="badge b-purple">Best for privacy</span></td>
+          <td>AWS codegen; vulnerability scanning; /dev &amp; /doc agents<br><span class="badge b-orange">Best for AWS</span></td>
+          <td>1M-token context; Vertex AI &amp; Colab notebooks; Gemini 2.0<br><span class="badge b-red">Largest context window (plugin)</span></td>
+          <td>Zero setup for PyCharm users; deep IDE intelligence; Junie agentic coding assistant built-in<br><span class="badge b-teal">Best for PyCharm users</span></td>
+          <td>Repo-wide context; Composer multi-file editing; autonomous Agent mode<br><span class="badge b-blue">Best multi-file AI editing</span></td>
+        </tr>
+        <tr class="best-for">
+          <td>Best For…</td>
+          <td>When you want a reliable assistant that works out of the box, everywhere</td>
+          <td>When you work across many IDEs or do a lot of data science in Jupyter</td>
+          <td>When your code can't leave your machine — privacy and compliance matter most</td>
+          <td>When you're building on AWS and want an assistant that knows the whole ecosystem</td>
+          <td>When you live in Google Colab or Jupyter and want deep notebook integration</td>
+          <td>When you already use PyCharm and just want AI to show up without any setup</td>
+          <td>When you want AI deeply woven into your editor and don't mind switching IDEs</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 2: AGENTIC / TERMINAL TOOLS -->
+  <div class="section-label" style="margin-top:48px;">
+    <h2>Part 2 — Agentic &amp; Terminal Tools</h2>
+    <span class="section-pill" style="background:rgba(232,93,47,.12);color:#e85d2f;border:1px solid rgba(232,93,47,.3);">CLI Agents &amp; AI Terminals</span>
+  </div>
+  <div class="section-desc" style="border-left-color:#e85d2f;">
+    <strong>Use these when</strong> you want the AI to <em>do the work autonomously</em> — not just suggest, but write, run, test, and fix code on your behalf. These tools operate from the command line and are best for tackling larger tasks, entire features, or complex multi-file changes. Better suited for intermediate to advanced developers comfortable with the terminal.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="u2">
+            <span class="tool-name">Warp</span>
+            <span class="tool-type" style="color:#f5a623">● AI Terminal</span>
+          </th>
+          <th class="u3">
+            <span class="tool-name">Claude Code</span>
+            <span class="tool-type" style="color:#e06c75">● Agentic CLI</span>
+            <span class="formerly">by Anthropic</span>
+          </th>
+          <th class="u4">
+            <span class="tool-name">Aider</span>
+            <span class="tool-type" style="color:#98c379">● Agentic CLI</span>
+            <span class="formerly">open source</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pricing</td>
+          <td>Free: 75 AI credits/mo<br>Build: $20/mo (1,500 credits)<br>Business: $50/mo<br><span class="note">BYOK; usage-based billing</span></td>
+          <td>Included with Claude Pro ($20/mo)<br>Max 5x: $100/mo<br>Max 20x: $200/mo<br>Also via API (pay-per-token)<br><span class="note">Pro = entry; Max for heavy daily use</span></td>
+          <td><span class="yes">Free &amp; open source</span><br>You pay only for the AI model API you connect (e.g. Claude, GPT-4o, or free local models via Ollama)<br><span class="note">Most cost-effective option for heavy users</span></td>
+        </tr>
+        <tr>
+          <td>Free Tier Usability</td>
+          <td><span class="free-ok">~ OK</span> — 75 credits/mo; fine for light terminal use, not for heavy AI workflows</td>
+          <td><span class="free-limit">✗ Limited</span> — requires at minimum Claude Pro ($20/mo); no meaningful free tier</td>
+          <td><span class="free-great">✓ Great</span> — fully free with local models (Ollama); unlimited and offline. Best free option here.</td>
+        </tr>
+        <tr>
+          <td>Learning Curve</td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Easy if comfortable in a terminal</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="pip pip-off"></span><span class="curve-label">Moderate — requires prompt-writing skill &amp; CLI comfort</span></div></td>
+          <td><div class="curve"><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-on"></span><span class="pip pip-off"></span><span class="curve-label">Steep — terminal-first, Git-centric workflow; not for beginners</span></div></td>
+        </tr>
+        <tr>
+          <td>Works Offline?</td>
+          <td><span class="no">✗ No</span> — AI features require internet (BYOK helps with cost but not offline)</td>
+          <td><span class="no">✗ No</span> — cloud only via Anthropic</td>
+          <td><span class="yes">✓ Yes</span> — fully offline with local models via Ollama; no data leaves your machine</td>
+        </tr>
+        <tr>
+          <td>Python Highlights</td>
+          <td>Run &amp; debug Python scripts; explain tracebacks; generate pip commands &amp; shell pipelines; great for scripting &amp; data pipelines</td>
+          <td>Autonomously writes, runs, tests &amp; fixes Python code end-to-end; iterates until tests pass; great for complex multi-file projects</td>
+          <td>Writes Python diffs you review before applying; auto-commits via Git; runs linters &amp; tests automatically; great for adding features to existing projects</td>
+        </tr>
+        <tr>
+          <td>Data &amp; Privacy</td>
+          <td>☁️ Cloud · 🔑 BYOK option keeps data in your own API account</td>
+          <td>☁️ Cloud only (Anthropic)</td>
+          <td>🏠 Fully local with Ollama — nothing leaves your machine · ☁️ Cloud models also supported</td>
+        </tr>
+        <tr>
+          <td>Unique Selling Points</td>
+          <td>AI-native terminal; natural language → shell commands; Agent Mode for multi-step tasks; block-based output; SOC 2<br><span class="badge b-tan">Best for terminal &amp; DevOps workflows</span></td>
+          <td>Full agentic autonomy: reads, writes, runs &amp; tests code; multi-agent via Opus 4.6; deep Python reasoning<br><span class="badge b-rose">Most autonomous coding agent</span></td>
+          <td>100% free &amp; open source; fully offline capable; Git-native workflow; BYOK or local models; most model flexibility<br><span class="badge b-lime">Best for budget &amp; privacy (offline)</span></td>
+        </tr>
+        <tr class="best-for">
+          <td>Best For…</td>
+          <td>When you live in the terminal and want AI to help with shell commands, scripts, and pipelines</td>
+          <td>When you want to hand off a whole task — "build this feature" — and let the AI handle it</td>
+          <td>When you want something free, fully offline, and flexible — and you're comfortable in the terminal</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <span>Note:</span> Prices as of Mar 2026. Cursor's credit system means costs can exceed the base price depending on model usage. Aider is free but you pay separately for any cloud model API you connect to it. JetBrains AI requires an active JetBrains IDE subscription.
+  </footer>
+
+</div>
+</body>
+</html>
